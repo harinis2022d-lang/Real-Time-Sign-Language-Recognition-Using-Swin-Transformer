@@ -1,0 +1,236 @@
+<!DOCTYPE html><html>
+<head><title>Swin Transformer Sign Language Translator</title><style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Segoe UI',sans-serif;
+}
+
+body{
+background:#0f172a;
+color:white;
+overflow:hidden;
+}
+
+.header{
+background:#1e293b;
+padding:20px;
+text-align:center;
+font-size:30px;
+font-weight:bold;
+box-shadow:0 0 15px rgba(0,0,0,0.4);
+}
+
+.container{
+display:flex;
+justify-content:center;
+align-items:center;
+padding:30px;
+}
+
+.camera{
+background:#1e293b;
+padding:15px;
+border-radius:20px;
+box-shadow:0 0 25px rgba(0,0,0,0.4);
+}
+
+.camera img{
+width:900px;
+border-radius:15px;
+}
+
+.buttons{
+text-align:center;
+margin-top:20px;
+}
+
+.confidence-box{
+
+font-size:26px;
+font-weight:bold;
+color:#facc15;
+margin-bottom:15px;
+
+}
+
+.result-btn{
+
+padding:15px 35px;
+
+background:#22c55e;
+
+color:white;
+
+border:none;
+
+border-radius:12px;
+
+font-size:20px;
+
+cursor:pointer;
+
+transition:0.3s;
+
+}
+
+.result-btn:hover{
+
+background:#16a34a;
+
+transform:scale(1.05);
+
+}
+
+.popup-word{
+
+position:fixed;
+
+top:50%;
+left:50%;
+
+transform:translate(-50%,-50%);
+
+font-size:100px;
+
+font-weight:bold;
+
+color:#22c55e;
+
+opacity:0;
+
+pointer-events:none;
+
+z-index:9999;
+
+text-shadow:
+0 0 10px #22c55e,
+0 0 30px #22c55e,
+0 0 60px #22c55e;
+
+}
+
+.animate{
+
+animation:zoomFade 2s ease;
+
+}
+
+@keyframes zoomFade{
+
+0%{
+opacity:0;
+transform:translate(-50%,-50%) scale(0.2);
+}
+
+20%{
+opacity:1;
+transform:translate(-50%,-50%) scale(1.5);
+}
+
+60%{
+opacity:1;
+transform:translate(-50%,-50%) scale(1);
+}
+
+100%{
+opacity:0;
+transform:translate(-50%,-50%) scale(0.4);
+}
+
+}
+
+.footer{
+text-align:center;
+padding:15px;
+color:#94a3b8;
+font-size:18px;
+}
+
+</style></head><body><div class="header">
+🤟 Swin Transformer Sign Language Recognition
+</div><div class="container"><div class="camera"><img src="{{ url_for('video_feed') }}"><div class="buttons"><div
+id="confidenceBox"
+class="confidence-box">Confidence: 0%
+
+</div><button
+class="result-btn"
+onclick="window.location.href='/result'">
+
+📸 View Result
+
+</button></div></div></div><div id="popupWord" class="popup-word">
+A
+</div><script>
+
+let lastWord = "";
+
+function speak(text){
+
+let speech =
+new SpeechSynthesisUtterance(text);
+
+speech.rate = 1;
+
+speech.pitch = 1.4;
+
+speech.volume = 1;
+
+speechSynthesis.speak(speech);
+
+}
+
+setInterval(function(){
+
+fetch('/prediction')
+
+.then(response => response.text())
+
+.then(data => {
+
+if(
+data !== ""
+&&
+data !== lastWord
+){
+
+lastWord = data;
+
+let popup =
+document.getElementById("popupWord");
+
+popup.innerHTML = data;
+
+popup.classList.remove("animate");
+
+void popup.offsetWidth;
+
+popup.classList.add("animate");
+
+speechSynthesis.cancel();
+
+speak(data);
+
+}
+
+});
+
+fetch('/confidence')
+
+.then(response => response.text())
+
+.then(data => {
+
+document.getElementById(
+"confidenceBox"
+).innerHTML =
+"Confidence: " + data + "%";
+
+});
+
+},1000);
+
+</script></body>
+</html>
